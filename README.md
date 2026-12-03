@@ -8,6 +8,8 @@ It's a free Claude Code skill. No paid APIs, no API keys, no stock footage. Ever
 
 Demo (55 s, made with this skill): "Togo: the sled dog history almost forgot", https://youtube.com/shorts/bIISC_WYMkg
 
+Write-up: [cel-story: a free Claude Code skill that makes 3D cartoon story videos in code](https://haiderfarooq.dev/blog/cel-story-3d-story-videos-in-code). How it was built, what broke on the way, and what it still can't do.
+
 A 12 second clip is in [docs/demo.mp4](docs/demo.mp4).
 
 ## What you get
