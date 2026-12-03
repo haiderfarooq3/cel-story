@@ -1,0 +1,81 @@
+{
+ "lead": 0.25,
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "January 1925. Kids in Nome, Alaska are catching diphtheria, and the medicine is at a train station 674 miles away.",
+   "say": "January, nineteen twenty-five. Kids in Nome, Alaska, are catching diphtheria. And the medicine is at a train station, six hundred seventy-four miles away.",
+   "after": 0.25,
+   "file": "hook.wav"
+  },
+  {
+   "id": "sled",
+   "text": "The only way to get it there is by dog sled.",
+   "after": 0.2,
+   "file": "sled.wav"
+  },
+  {
+   "id": "togo",
+   "text": "That's where you come in. You're Togo, a twelve-year-old lead dog.",
+   "after": 0.25,
+   "file": "togo.wav"
+  },
+  {
+   "id": "relay",
+   "text": "Twenty teams will pass the medicine along in a relay, at fifty below.",
+   "after": 0.2,
+   "file": "relay.wav"
+  },
+  {
+   "id": "storm",
+   "text": "Your team races out into a storm to meet it.",
+   "after": 0.2,
+   "file": "storm.wav"
+  },
+  {
+   "id": "shortcut",
+   "text": "Then, to save time, you cut straight across the frozen sea.",
+   "after": 0.2,
+   "file": "shortcut.wav"
+  },
+  {
+   "id": "wind",
+   "text": "The wind chill hits 85 below. If the ice breaks, you're gone.",
+   "say": "The wind chill hits eighty-five below. If the ice breaks, you're gone.",
+   "after": 0.3,
+   "file": "wind.wav"
+  },
+  {
+   "id": "holds",
+   "text": "It holds. Hours later, that ice breaks apart and drifts out to sea.",
+   "after": 0.25,
+   "file": "holds.wav"
+  },
+  {
+   "id": "miles",
+   "text": "In total, you run 261 miles. Farther than any other team.",
+   "say": "In total, you run two hundred sixty-one miles. Farther than any other team.",
+   "after": 0.2,
+   "file": "miles.wav"
+  },
+  {
+   "id": "arrive",
+   "text": "Five and a half days after leaving the train, the medicine reaches Nome.",
+   "after": 0.3,
+   "file": "arrive.wav"
+  },
+  {
+   "id": "fame",
+   "text": "But the dog on the last stretch gets the fame. Balto. He gets a statue in New York.",
+   "after": 0.3,
+   "file": "fame.wav"
+  },
+  {
+   "id": "museum",
+   "text": "You get almost none. Today you stand in a museum in Alaska. Remember your name. Togo.",
+   "after": 0.2,
+   "file": "museum.wav"
+  }
+ ]
+}

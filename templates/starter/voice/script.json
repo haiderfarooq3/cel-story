@@ -1,0 +1,1 @@
+{ "lead": 0.25, "tail": 1.0, "lines": [ { "id": "open", "text": "Meet Juno, a farm dog in the hills.", "after": 0.25 }, { "id": "work", "text": "Every morning she runs the sheep down to the river.", "after": 0.25 }, { "id": "home", "text": "At night she sleeps by the fire." } ] }
