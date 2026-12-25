@@ -1,0 +1,5 @@
+{ "lang": "tr", "voice": "F1", "speed": 1.08, "lead": 0.25, "tail": 1.3, "lines": [
+ { "id": "bul", "text": "Soğuk bir sabah, küçük Işık iskelede aç bir kedi buldu.", "after": 0.25 },
+ { "id": "ver", "text": "Ekmeğinin yarısını ona verdi.", "after": 0.3 },
+ { "id": "firtina", "text": "O gece fırtına çıktı ve Işık yolunu kaybetti.", "after": 0.3 },
+ { "id": "goz", "text": "Karanlıkta iki göz parladı: Kedi onu eve götürdü!" } ] }

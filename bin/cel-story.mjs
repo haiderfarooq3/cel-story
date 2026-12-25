@@ -71,6 +71,13 @@ switch (cmd) {
   case 'voice': {
     if (rest.includes('--setup')) process.exit(setup(KOKORO_PY));
     const piece = rest[0]; if (!piece) { console.error('usage: cel-story voice <piece> [--voice Miles] [--speed 1.15] [--only ids] [--engine kokoro], or cel-story voice --setup'); process.exit(2); }
+    // a Turkish script ("lang": "tr") has its own local narrator and word timing
+    const scr = path.join(path.resolve(piece), 'voice', 'script.json');
+    if (exists(scr) && /^tr/i.test(JSON.parse(fs.readFileSync(scr, 'utf8').replace(/^\uFEFF/, '')).lang || '')) {
+      const TV = path.join(HOME, '.cache', 'cel-story-tr', 'venv'), TP = process.env.TURKISH_PY || firstExisting(path.join(TV, WIN ? 'Scripts/python.exe' : 'bin/python')) || (WIN ? 'python' : 'python3'), ts = path.join(T, 'turkish_lines.py');
+      if (run(TP, [ts, 'speak', piece, ...rest.slice(1)]) || node('voice.mjs', [piece])) process.exit(1);
+      process.exit(run(TP, [ts, 'align', piece]));
+    }
     if (speak({ piece, opt, cli: fileURLToPath(import.meta.url), kokoroPy: KOKORO_PY, kokoroEnv: env, phonon: { voice: 'Miles', speed: 1.15 }, kokoro: { voice: 'am_michael', speed: 1.15 } })) process.exit(1);
     if (node('voice.mjs', [piece])) process.exit(1);
     process.exit(node('align.mjs', [piece]));

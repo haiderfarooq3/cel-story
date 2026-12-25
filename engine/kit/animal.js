@@ -24,6 +24,7 @@ export const PLANS = {
   puppy: { shoulder: 0.27, len: 0.2, girth: 0.085, chest: 0.09, neck: 0.07, head: 0.09, snout: 0.065, legR: 0.024, ear: 'floppy', tail: 'low', tailLen: 0.12 },
   wolf: { shoulder: 0.72, len: 0.56, girth: 0.145, chest: 0.17, neck: 0.21, head: 0.115, snout: 0.17, legR: 0.036, ear: 'pointy', tail: 'low', tailLen: 0.45 },
   horse: { shoulder: 1.45, len: 1.1, girth: 0.3, chest: 0.33, neck: 0.62, head: 0.15, snout: 0.36, legR: 0.055, ear: 'pointy', tail: 'horse', tailLen: 0.75, mane: true },
+  kitten: { shoulder: 0.25, len: 0.27, girth: 0.088, chest: 0.09, neck: 0.05, head: 0.125, snout: 0.02, legR: 0.024, ear: 'pointy', tail: 'up', tailLen: 0.34, cute: true },
   cat: { shoulder: 0.25, len: 0.28, girth: 0.08, chest: 0.085, neck: 0.06, head: 0.08, snout: 0.035, legR: 0.02, ear: 'pointy', tail: 'up', tailLen: 0.3 },
 };
 
@@ -65,9 +66,18 @@ export function makeQuadruped(spec = {}) {
   J.jaw = group(J.head, [0, -hr * 0.52, hr * 0.55]);
   const jawM = mesh(new THREE.CapsuleGeometry(hr * 0.24, sn * 0.55, 4, 10).rotateX(Math.PI / 2), solid(coat.muzzleDark ? coat.mask : coat.belly), { at: [0, 0.01, sn * 0.36] }); jawM.scale.set(1, 0.5, 1); J.jaw.add(jawM);
   J.tongue = mesh(new THREE.CapsuleGeometry(hr * 0.16, sn * 0.45, 4, 8).rotateX(Math.PI / 2), toon('#e0707a'), { at: [0, -hr * 0.05, sn * 0.65] }); J.tongue.scale.set(1.4, 0.4, 1); J.tongue.visible = false; J.jaw.add(J.tongue);
+  const eyesC = [];
   for (const s of [-1, 1]) {
+    if (plan.cute) { // big coloured eyes that blink, and whiskers
+      const e = group(J.head, [s * hr * 0.42, hr * 0.12, hr * 0.8]); e.rotation.y = s * 0.42; eyesC.push(e);
+      e.add(mesh(geo.sphere(hr * 0.27, 16, 12), toon({ color: coat.eye, thick: 0.003 }), { scale: [0.9, 1.1, 0.4], cast: false }));
+      e.add(mesh(geo.sphere(hr * 0.17, 14, 10), toon({ color: '#120e0c', outline: false }), { at: [0, 0, hr * 0.06], scale: [0.7, 1.2, 0.4], cast: false }));
+      e.add(mesh(geo.sphere(hr * 0.06, 8, 6), toon({ color: '#ffffff', emissive: '#ffffff', outline: false }), { at: [hr * 0.04, hr * 0.1, hr * 0.095], cast: false }));
+      for (const k of [-1, 0, 1]) { const w = mesh(geo.cyl(0.0014, 0.0014, hr * 0.75, 4), toon({ color: '#fffaf0', outline: false }), { at: [s * hr * 0.62, -hr * 0.3 + k * hr * 0.08, hr * 0.78], cast: false }); w.rotation.z = Math.PI / 2 + s * k * 0.18; J.head.add(w); }
+    } else {
     J.head.add(mesh(geo.sphere(hr * 0.17, 10, 8), toon({ color: '#151210', outline: false }), { at: [s * hr * 0.42, hr * 0.12, hr * 0.78], cast: false }));
     J.head.add(mesh(geo.sphere(hr * 0.065, 8, 6), toon({ color: '#ffffff', outline: false }), { at: [s * hr * 0.4, hr * 0.17, hr * 0.92], cast: false }));
+    }
     const earG = group(J.head, [s * hr * 0.52, hr * 0.72, -hr * 0.1]);
     if (plan.ear === 'floppy') { const e = mesh(new THREE.CapsuleGeometry(hr * 0.22, hr * 0.5, 4, 8), solid(coat.ears), { at: [s * hr * 0.12, -hr * 0.45, 0] }); e.scale.z = 0.45; e.rotation.z = s * 0.35; earG.add(e); }
     else { const e = mesh(new THREE.ConeGeometry(hr * 0.34, hr * (A.kind === 'horse' ? 0.9 : 0.95), 4), solid(coat.ears), { at: [0, hr * 0.38, 0] }); e.rotation.set(-0.15, Math.PI / 4, s * -0.28); e.scale.z = 0.55; earG.add(e); }
@@ -95,6 +105,7 @@ export function makeQuadruped(spec = {}) {
     const paw = mesh(geo.sphere(lr * 1.25, 10, 8), solid(coat.mask === coat.belly ? coat.belly : coat.back), { at: [0, -lo + lr * 0.3, lr * 0.7] }); paw.scale.set(1, 0.62, 1.35); knee.add(paw);
     J.legs.push({ top, knee, fb, s, rest: fb === 'B' ? 0.18 : 0, kneeRest: fb === 'B' ? -0.35 : 0.02 });
   }
+  if (plan.cute) A.face = (t) => { const b = (t + 0.4) % 3.1, k = b < 0.16 ? Math.max(0.08, Math.abs(b - 0.08) / 0.08) : 1; for (const e of eyesC) e.scale.y = k; };
   A.gear = {};
   A.apply = (p) => applyQ(A, p);
   A.apply(blankQ());

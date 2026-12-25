@@ -2,7 +2,7 @@
 // Drawn on the 2D output canvas after the 3D frame, so text stays razor sharp.
 import { clamp, RNG, EASE } from './core.js';
 
-const norm = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
+const norm = (w) => w.replace(/[Iıİ]/g, 'i').toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
 // group the voice's words into 1-3 word chunks that break after punctuation
 export function buildChunks(voice, opts = {}) {
   const maxW = opts.maxWords ?? 3, maxC = opts.maxChars ?? 18, out = [];
@@ -50,7 +50,7 @@ export function makeOverlay(W, H, PIECE) {
       if (PIECE.captions === false) return;
       const ch = chunks.find((c) => t >= c.t0 - 0.03 && t < c.hide);
       if (!ch) return;
-      const str = C.uppercase ? ch.text.toUpperCase() : ch.text, size0 = Math.round(Math.min(W, H) * C.size * (wide ? 1.45 : 1));
+      const str = C.uppercase ? ch.text.toLocaleUpperCase(PIECE.lang || 'en') : ch.text, size0 = Math.round(Math.min(W, H) * C.size * (wide ? 1.45 : 1));
       const size = fit(x, str, size0, W * (wide ? 0.7 : 0.86));
       const k = EASE.out(clamp((t - ch.t0 + 0.03) / 0.1));
       textBlock(x, str, W / 2, H * C.y, size, { color: C.color, stroke: C.strokeColor, sw: C.stroke, scale: 0.92 + 0.08 * k, alpha: 1, shadow: 0.08 });

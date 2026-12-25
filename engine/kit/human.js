@@ -40,7 +40,7 @@ export function makeHuman(spec = {}) {
   const H = { root: new THREE.Group(), J: {}, spec: o, height: 1.75 * (o.scale || 1) };
   const J = H.J;
   const thighL = 0.43, shinL = 0.41, ankleH = 0.07;
-  const hipY = thighL + shinL + ankleH + 0.02;
+  const LK = spec.cute ? (spec.legScale ?? 0.76) : 1, hipY = (thighL + shinL + ankleH) * LK + 0.02;
   H.hipY = hipY;
   J.scaler = group(H.root); J.scaler.scale.setScalar(o.scale || 1);
   J.pelvis = group(J.scaler, [0, hipY, 0]);
@@ -67,14 +67,42 @@ export function makeHuman(spec = {}) {
   J.head = group(J.neck, [0, 0.17, 0.0]);
   const skull = mesh(geo.sphere(0.112, 22, 16), mSkin); skull.scale.set(0.93, 1.1, 1.0); J.head.add(skull);
   J.head.add(mesh(geo.sphere(0.06, 14, 10), mSkin, { at: [0, -0.07, 0.04], scale: [1.15, 0.8, 1.0] })); // jaw
+  if (o.cute) { J.head.scale.setScalar(o.headScale ?? 1.9); J.head.position.y = 0.235; }
+  const F = { eyes: [], brows: [] };
   for (const s of [-1, 1]) {
     J.head.add(mesh(geo.sphere(0.024, 10, 8), mSkin, { at: [s * 0.104, -0.005, -0.005], scale: [0.6, 1, 0.9] })); // ear
+    if (o.cute) { // big eyes that blink, a glint, cheeks and brows
+      const e = group(J.head, [s * 0.043, 0.004, 0.092]); e.rotation.y = s * 0.28; F.eyes.push(e);
+      e.add(mesh(geo.sphere(0.029, 18, 14), toon({ color: '#fdfdfa', thick: 0.003 }), { scale: [0.95, 1.25, 0.45], cast: false }));
+      e.add(mesh(geo.sphere(0.019, 16, 12), toon({ color: o.eye || '#5a3318', outline: false }), { at: [-s * 0.003, -0.001, 0.0075], scale: [0.95, 1.25, 0.45], cast: false }));
+      e.add(mesh(geo.sphere(0.012, 14, 10), toon({ color: '#17100c', outline: false }), { at: [-s * 0.003, -0.001, 0.0125], scale: [0.95, 1.25, 0.4], cast: false }));
+      e.add(mesh(geo.sphere(0.0055, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' }), { at: [0.005, 0.011, 0.0175], cast: false }));
+      e.children[3].material.userData.outlineParameters = { visible: false };
+      J.head.add(mesh(geo.sphere(0.018, 10, 8), toon({ color: '#ef9a86', outline: false }), { at: [s * 0.068, -0.042, 0.079], scale: [1, 0.6, 0.3], cast: false }));
+      const br = mesh(geo.capsule(0.0045, 0.032, 4, 8), toon({ color: hairC, outline: false }), { at: [s * 0.044, 0.056, 0.098], cast: false }); br.rotation.z = Math.PI / 2; br.userData.s = s; J.head.add(br); F.brows.push(br);
+      continue;
+    }
     const white = mesh(geo.sphere(0.018, 12, 10), toon({ color: '#fbfbf7', thick: 0.0025 }), { at: [s * 0.038, 0.012, 0.097], cast: false }); white.scale.set(1.15, 0.8, 0.5); J.head.add(white);
     J.head.add(mesh(geo.sphere(0.0095, 10, 8), toon({ color: '#1c1714', outline: false }), { at: [s * 0.038, 0.011, 0.105], cast: false }));
     const brow = mesh(geo.rbox(0.04, 0.007, 0.01, 0.003), toon({ color: hairC, outline: false }), { at: [s * 0.04, 0.041, 0.101], cast: false }); brow.rotation.z = s * -0.12; J.head.add(brow);
   }
   J.head.add(mesh(geo.sphere(0.016, 10, 8), toon({ color: shade(skinC, -0.03), thick: 0.003 }), { at: [0, -0.018, 0.11], scale: [0.85, 1.15, 1], cast: false })); // nose
   J.mouth = mesh(geo.rbox(0.042, 0.007, 0.01, 0.003), toon({ color: '#7a3b33', outline: false }), { at: [0, -0.055, 0.1], cast: false }); J.head.add(J.mouth);
+  if (o.cute) {
+    J.mouth.visible = false; J.mouth = new THREE.Group(); // poses scale an empty group; H.face picks the mouth
+    const lip = toon({ color: '#7a3b33', outline: false }), arc = (up) => { const m = mesh(geo.torus(0.026, 0.0042, 6, 18, Math.PI * 0.8), lip, { at: [0, up ? -0.046 : -0.078, 0.101], cast: false }); m.rotation.z = up ? Math.PI * 1.1 : Math.PI * 0.1; J.head.add(m); return m; };
+    F.smile = arc(true); F.sad = arc(false);
+    F.open = mesh(geo.sphere(0.02, 14, 10), toon({ color: '#6b2320', thick: 0.003 }), { at: [0, -0.062, 0.096], scale: [1.1, 1, 0.4], cast: false }); J.head.add(F.open);
+    // mood: happy | sad | surprised, or [[seconds, mood], ...] to change it inside a shot
+    H.face = (t, mood = 'happy') => {
+      const md = Array.isArray(mood) ? mood.filter((q) => t >= q[0]).pop()?.[1] ?? mood[0][1] : mood;
+      const b = (t + 0.9) % 2.7, bl = b < 0.14 ? Math.max(0.08, Math.abs(b - 0.07) / 0.07) : 1;
+      for (const e of F.eyes) e.scale.set(1, bl * (md === 'surprised' ? 1.15 : 1), 1);
+      F.smile.visible = md === 'happy'; F.sad.visible = md === 'sad'; F.open.visible = md === 'surprised';
+      for (const w of F.brows) { w.rotation.z = Math.PI / 2 + w.userData.s * (md === 'sad' ? -0.4 : 0.08); w.position.y = md === 'surprised' ? 0.066 : 0.056; }
+    };
+    H.face(0);
+  }
   if (o.beard) { const bd = mesh(geo.sphere(0.075, 14, 10), toon(HAIR[o.beard] || o.beard || hairC), { at: [0, -0.07, 0.045] }); bd.scale.set(1.1, 0.85, 0.85); J.head.add(bd); }
   if (o.glasses) for (const s of [-1, 1]) J.head.add(mesh(geo.torus(0.024, 0.005, 6, 16), toon({ color: '#1a1a1a', outline: false }), { at: [s * 0.04, 0.012, 0.108], cast: false }));
   // hair + hats
@@ -85,7 +113,11 @@ export function makeHuman(spec = {}) {
     cap.scale.set(0.98, 1.12, 1.06); cap.rotation.x = -0.5; J.head.add(cap);
     if (style === 'long') J.head.add(mesh(geo.rbox(0.2, 0.26, 0.08, 0.04), mHair, { at: [0, -0.08, -0.07] }));
     if (style === 'bun') J.head.add(mesh(geo.sphere(0.05, 12, 10), mHair, { at: [0, 0.09, -0.08] }));
-    if (style === 'ponytail') J.head.add(mesh(geo.capsule(0.035, 0.16, 4, 10), mHair, { at: [0, -0.02, -0.13], rot: [0.5, 0, 0] }));
+    if (style === 'ponytail' && !o.cute) J.head.add(mesh(geo.capsule(0.035, 0.16, 4, 10), mHair, { at: [0, -0.02, -0.13], rot: [0.5, 0, 0] }));
+  }
+  if (o.cute && style !== 'none' && style !== 'bald') { // a fringe, and two pigtails for ponytail
+    for (const [x, r, l] of [[-0.062, 0.55, 0.05], [-0.022, 0.2, 0.045], [0.022, -0.2, 0.045], [0.062, -0.55, 0.05]]) { const f = mesh(geo.capsule(0.023, l, 5, 10), mHair, { at: [x, 0.092, 0.078 - Math.abs(x) * 0.28], cast: false }); f.rotation.set(-0.55, 0, r); f.scale.z = 0.6; J.head.add(f); }
+    if (style === 'ponytail') for (const s of [-1, 1]) { J.head.add(mesh(geo.sphere(0.018, 10, 8), toon(o.ribbon || '#ffd23f'), { at: [s * 0.122, -0.012, -0.03] })); const q = mesh(geo.capsule(0.03, 0.075, 5, 12), mHair, { at: [s * 0.146, -0.068, -0.03] }); q.rotation.z = s * 0.3; J.head.add(q); }
   }
   const hatC = o.hatColor || '#6b5a3a';
   if (o.hat === 'helmet') { const h = mesh(geo.sphere(0.138, 20, 12, ), toon(hatC), { at: [0, 0.035, -0.005] }); h.scale.set(1.0, 0.82, 1.08); J.head.add(h); J.head.add(mesh(geo.cyl(0.15, 0.155, 0.02, 20), toon(hatC), { at: [0, -0.005, -0.005] })); }
@@ -112,7 +144,7 @@ export function makeHuman(spec = {}) {
   }
   // legs
   for (const [s, k] of [[1, 'L'], [-1, 'R']]) {
-    const hp = group(J.pelvis, [s * 0.092, -0.04, 0]); J['hip' + k] = hp;
+    const hp = group(J.pelvis, [s * 0.092, -0.04, 0]); J['hip' + k] = hp; if (LK !== 1) hp.scale.set(1.12, LK, 1.12);
     hp.add(mesh(geo.capsule(0.076, thighL - 0.1, 5, 12), mBot, { at: [0, -thighL / 2, 0] }));
     const kn = group(hp, [0, -thighL, 0]); J['kn' + k] = kn;
     kn.add(mesh(geo.capsule(0.06, shinL - 0.06, 5, 12), mBot, { at: [0, -shinL / 2, 0] }));
@@ -134,7 +166,7 @@ export function blankPose() {
 }
 function applyPose(H, p) {
   const J = H.J;
-  J.pelvis.position.y = H.hipY + p.bob - p.drop;
+  J.pelvis.position.y = H.hipY + p.bob - p.drop * (H.spec.cute ? H.spec.legScale ?? 0.76 : 1);
   J.pelvis.rotation.set(p.pitch, p.twist, p.roll);
   J.spine.rotation.set(p.lean, p.spineTwist, p.side);
   J.neck.rotation.set(p.nod * 0.5, p.look * 0.5, p.tilt * 0.5);
