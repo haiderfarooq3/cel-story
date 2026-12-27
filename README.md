@@ -97,4 +97,4 @@ Pick one with `--voice Preston`, or put `"voice": "Preston"` at the top of `voic
 
 MIT. See [NOTICE.md](NOTICE.md) for the open source pieces it uses.
 
-Want one made for your product or channel instead? [Pick a style and say what it's for](https://haiderfarooq.dev/content?style=cel-story#start).
+Want one made for your product or channel instead? [Pick a style and say what it's for](https://haiderfarooq.dev/content?style=cel-story#start). Or ask for [a style of your own](https://haiderfarooq.dev/content?style=own#start), as finished videos or as a skill like this one.
