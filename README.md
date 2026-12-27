@@ -96,11 +96,14 @@ python -m venv ~/.cache/cel-story-tr/venv
 ~/.cache/cel-story-tr/venv/bin/pip install supertonic faster-whisper soundfile     # Windows: Scripts\pip
 ```
 
-(or point `TURKISH_PY` at a Python that has them). whisper.cpp isn't needed for Turkish. Voices are `F1`-`F5` and `M1`-`M5`. The Supertonic 3 model has an OpenRAIL-M licence: read its use restrictions, one of which is saying that the voice is machine generated. See [examples/isik-ve-kedi](examples/isik-ve-kedi/story.js).
+(or point `TURKISH_PY` at a Python that has them). It works with Python 3.12 (`py -3.12 -m venv ...` on Windows). Python 3.15 can't install it yet, because onnxruntime has no build for it. whisper.cpp isn't needed for Turkish. Voices are `F1`-`F5` and `M1`-`M5`. The Supertonic 3 model has an OpenRAIL-M licence: read its use restrictions, one of which is saying that the voice is machine generated. See [examples/isik-ve-kedi](examples/isik-ve-kedi/story.js).
+
+Turkish, the cute people and the kitten were added by [Myasarkar](https://github.com/Myasarkar).
 
 ## Tested on
 
 - Windows 11, Intel Iris Xe, Node 24/26: about 25 ms a frame on the GPU (ANGLE/D3D11). A 55 s Short exports in about 70 seconds.
+- Turkish: Linux, and Windows 11 with Python 3.12.
 - macOS: Chromium uses Metal. Headless WebGL may fall back to software rendering, which is correct but slower. `doctor` tells you which one you got.
 - For the Kokoro voices on Windows: if `python` doesn't have kokoro-onnx, point `KOKORO_PY` at one that does.
 

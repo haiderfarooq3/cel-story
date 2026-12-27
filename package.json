@@ -1,1 +1,1 @@
-{ "name": "cel-story", "version": "1.1.1", "private": true, "description": "cel-story: cel-shaded 3D story videos drawn in code", "type": "module", "dependencies": { "playwright": "1.61.1", "three": "0.171.0" } }
+{ "name": "cel-story", "version": "1.2.0", "private": true, "description": "cel-story: cel-shaded 3D story videos drawn in code", "type": "module", "dependencies": { "playwright": "1.61.1", "three": "0.171.0" } }
