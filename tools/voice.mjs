@@ -70,7 +70,7 @@ const wav = path.join(VDIR, 'voice.wav');
 fs.writeFileSync(wav, Buffer.concat([hdr, out]));
 
 // ---- word times: what the recogniser heard, matched to the script's words line by line
-const norm = (w) => w.toLowerCase().replace(/[^a-z0-9]/g, '');
+const norm = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 let heard = null;
 const py = { status: 1 }; // word times come from tools/align.mjs (whisper.cpp), run right after this
 if (py.status === 0) { try { heard = JSON.parse(py.stdout.toString().trim().split('\n').pop()); } catch { heard = null; } }

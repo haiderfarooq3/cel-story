@@ -87,6 +87,17 @@ The narrator is [Phonon](https://huggingface.co/gradium/phonon-31m-en), a small 
 
 Pick one with `--voice Preston`, or put `"voice": "Preston"` at the top of `voice/script.json`. The older Kokoro voices still work: name one (`--voice am_michael`) or add `--engine kokoro`. A script that already names a Kokoro voice keeps it. A line that isn't in English goes to Kokoro too, which reads it with English sounds.
 
+## Turkish
+
+Put `"lang": "tr"` in `piece.json` and at the top of `voice/script.json`, and the `voice` command reads the script in Turkish and times the Turkish words. Captions keep the dotted and dotless i apart (IŞIK, KEDİ). It needs its own Python packages, once:
+
+```
+python -m venv ~/.cache/cel-story-tr/venv
+~/.cache/cel-story-tr/venv/bin/pip install supertonic faster-whisper soundfile     # Windows: Scripts\pip
+```
+
+(or point `TURKISH_PY` at a Python that has them). whisper.cpp isn't needed for Turkish. Voices are `F1`-`F5` and `M1`-`M5`. The Supertonic 3 model has an OpenRAIL-M licence: read its use restrictions, one of which is saying that the voice is machine generated. See [examples/isik-ve-kedi](examples/isik-ve-kedi/story.js).
+
 ## Tested on
 
 - Windows 11, Intel Iris Xe, Node 24/26: about 25 ms a frame on the GPU (ANGLE/D3D11). A 55 s Short exports in about 70 seconds.

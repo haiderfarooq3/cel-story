@@ -88,7 +88,7 @@ class Actor {
   }
   update(t) {
     if (this.o.still) t = 0;
-    this.rig.apply(this.poseAt(t));
+    this.rig.apply(this.poseAt(t)); if (this.rig.face) this.rig.face(t, this.o.mood);
     let pos = this.base.clone(), yaw = this.yaw;
     for (const m of this.moves) {
       if (t < m.t0) { if (m === this.moves[0]) pos = m.pts[0].clone(); continue; }
@@ -197,7 +197,7 @@ window.TIMELINE = { fps: FPS, frames: FRAMES, width: W, height: H, gpu: true, du
 window.textBoxes = (t) => {
   const { S } = build(shotAt(t)); const boxes = [];
   const ch = CHUNKS.find((c) => t >= c.t0 - 0.03 && t < c.hide);
-  if (ch && PIECE.captions !== false) { const str = OVER.C.uppercase ? ch.text.toUpperCase() : ch.text, s0 = Math.round(Math.min(W, H) * OVER.C.size * (WIDE ? 1.45 : 1)), s = OVER.fit(ctx, str, s0, W * (WIDE ? 0.7 : 0.86)); ctx.font = `800 ${s}px CelHead`; const w = ctx.measureText(str).width + s * 0.2; boxes.push({ kind: 'caption', text: str, x: W / 2 - w / 2, y: H * OVER.C.y - s * 0.6, w, h: s * 1.2 }); }
+  if (ch && PIECE.captions !== false) { const str = OVER.C.uppercase ? ch.text.toLocaleUpperCase(PIECE.lang || 'en') : ch.text, s0 = Math.round(Math.min(W, H) * OVER.C.size * (WIDE ? 1.45 : 1)), s = OVER.fit(ctx, str, s0, W * (WIDE ? 0.7 : 0.86)); ctx.font = `800 ${s}px CelHead`; const w = ctx.measureText(str).width + s * 0.2; boxes.push({ kind: 'caption', text: str, x: W / 2 - w / 2, y: H * OVER.C.y - s * 0.6, w, h: s * 1.2 }); }
   for (const c of S.callouts) if (t >= c.t0 && t < c.t1) { const s0 = Math.round(Math.min(W, H) * (c.size ?? 0.13) * (WIDE ? 1.2 : 1)), s = OVER.fit(ctx, c.text, s0, W * 0.86, 'CelRound'); ctx.font = `800 ${s}px CelRound`; const w = ctx.measureText(c.text).width + s * 0.2, cy = c.y != null ? H * c.y : c.pos === 'center' ? H * 0.47 : c.pos === 'lower' ? H * 0.6 : H * (WIDE ? 0.24 : 0.33); boxes.push({ kind: 'callout', text: c.text, x: (c.x != null ? W * c.x : W / 2) - w / 2, y: cy - s * 0.6, w, h: s * 1.2 }); }
   return boxes;
 };
